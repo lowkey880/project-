@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Order, OrderCreatePayload } from '../../shared/interfaces/models';
 
-const API = 'http://localhost:8000';
+const API = 'http://127.0.0.1:8000';
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
@@ -17,11 +17,7 @@ export class OrderService {
     return this.http.post<Order>(`${API}/api/orders/`, payload);
   }
 
-  // Бэкенд не имеет PATCH — отправляем PUT со статусом cancelled
-  cancelOrder(id: number, carName: string): Observable<Order> {
-    return this.http.put<Order>(`${API}/api/orders/${id}/`, {
-      car_name: carName,
-      status: 'cancelled',
-    });
+  cancelOrder(id: number): Observable<Order> {
+    return this.http.patch<Order>(`${API}/api/orders/${id}/`, { status: 'cancelled' });
   }
 }

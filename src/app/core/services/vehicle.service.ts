@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Vehicle, Category } from '../../shared/interfaces/models';
 
-const API = 'http://localhost:8000';
+const API = 'http://127.0.0.1:8000';
 
 @Injectable({ providedIn: 'root' })
 export class VehicleService {

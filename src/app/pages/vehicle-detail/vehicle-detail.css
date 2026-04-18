@@ -1,4 +1,5 @@
 .gold { color: #c9a84c; }
+.gold-link { color: #c9a84c; text-decoration: underline; cursor: pointer; }
 
 /* HERO */
 .detail-hero {

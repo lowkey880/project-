@@ -115,8 +115,16 @@
   box-shadow: 0 8px 24px rgba(201,168,76,0.1);
 }
 
-.brand-emoji {
-  font-size: 2rem;
+.brand-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  transition: filter 0.3s ease;
+}
+
+.brand-card:hover .brand-img {
+  filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(5deg);
 }
 
 .brand-name {

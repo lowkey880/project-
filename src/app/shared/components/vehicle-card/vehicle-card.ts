@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { Vehicle } from '../../interfaces/models';
 import { FavoritesService } from '../../../core/services/favorites.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { OrderService } from '../../../core/services/order.service';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
@@ -19,7 +18,6 @@ export class VehicleCard {
   constructor(
     private favorites: FavoritesService,
     private auth: AuthService,
-    private orders: OrderService,
     private toast: ToastService,
     private router: Router
   ) {}
@@ -45,10 +43,7 @@ export class VehicleCard {
       this.router.navigate(['/login'], { queryParams: { returnUrl: `/vehicle/${this.vehicle.id}` } });
       return;
     }
-    this.orders.createOrder({ car_name: this.vehicle.name }).subscribe({
-      next: () => this.toast.success(`Заявка на "${this.vehicle.name}" отправлена!`),
-      error: () => this.toast.error('Ошибка при создании заявки'),
-    });
+    this.router.navigate(['/vehicle', this.vehicle.id]);
   }
 
   formatPrice(price: number): string {

@@ -18,6 +18,16 @@
     }
   </div>
 
+  <!-- SEARCH -->
+  <div class="search-bar">
+    <input
+      class="search-input"
+      [(ngModel)]="searchQuery"
+      placeholder="Поиск по названию или бренду..."
+      type="text"
+    />
+  </div>
+
   <!-- RESULTS COUNT -->
   @if (!isLoading) {
     <p class="results-count">

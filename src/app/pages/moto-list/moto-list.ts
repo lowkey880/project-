@@ -11,9 +11,10 @@ import { Vehicle } from '../../shared/interfaces/models';
   styleUrl: './moto-list.css',
 })
 export class MotoList implements OnInit {
-  vehicles: Vehicle[] = [];
+  allVehicles: Vehicle[] = [];
   isLoading = true;
   selectedBrand = 'Все';
+  searchQuery = '';
   skeletons = Array(6);
 
   brands = ['Все', 'Ducati', 'Harley-Davidson'];
@@ -34,10 +35,11 @@ export class MotoList implements OnInit {
 
   load(): void {
     this.isLoading = true;
+    this.searchQuery = '';
     const brand = this.selectedBrand !== 'Все' ? this.selectedBrand : undefined;
     this.vehicleService.getAll({ brand }).subscribe({
       next: data => {
-        this.vehicles = data;
+        this.allVehicles = data;
         this.isLoading = false;
       },
       error: () => {
@@ -45,6 +47,14 @@ export class MotoList implements OnInit {
         this.isLoading = false;
       },
     });
+  }
+
+  get vehicles(): Vehicle[] {
+    const q = this.searchQuery.trim().toLowerCase();
+    if (!q) return this.allVehicles;
+    return this.allVehicles.filter(v =>
+      v.name.toLowerCase().includes(q) || v.brand.toLowerCase().includes(q)
+    );
   }
 
   filterByBrand(brand: string): void {

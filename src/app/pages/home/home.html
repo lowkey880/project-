@@ -33,7 +33,7 @@
   <div class="brands-grid">
     @for (brand of brands; track brand.name) {
       <button class="brand-card" (click)="goToBrand(brand)">
-        <span class="brand-emoji">{{ brand.emoji }}</span>
+        <img [src]="brand.img" [alt]="brand.name" class="brand-img">
         <span class="brand-name">{{ brand.name }}</span>
       </button>
     }
@@ -76,6 +76,6 @@
   <div class="cta-content">
     <h2>Готовы к незабываемому<br><span class="gold">тест-драйву?</span></h2>
     <p>Зарегистрируйтесь и получите доступ к полному каталогу</p>
-    <a routerLink="/login" class="btn btn-primary">Начать сейчас</a>
+    <button class="btn btn-primary" (click)="onStartClick()">Начать сейчас</button>
   </div>
 </section>

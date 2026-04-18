@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { VehicleService } from '../../core/services/vehicle.service';
 import { OrderService } from '../../core/services/order.service';
@@ -20,12 +20,10 @@ export class VehicleDetail implements OnInit {
   isLoading = true;
   isLoggedIn = false;
 
-  // Форма заявки — 4 [(ngModel)] поля
   showOrderForm = false;
   orderSubmitting = false;
   orderForm = { fullName: '', phone: '', date: '', comment: '' };
 
-  // Форма отзыва
   showReviewForm = false;
   reviewSubmitting = false;
   reviewForm = { text: '', rating: 0 };
@@ -40,17 +38,19 @@ export class VehicleDetail implements OnInit {
     private reviewService: ReviewService,
     private favorites: FavoritesService,
     private auth: AuthService,
-    private toast: ToastService
+    private toast: ToastService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.isLoggedIn = this.auth.isLoggedIn();
+    this.auth.isLoggedIn$.subscribe(val => (this.isLoggedIn = val));
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.vehicleService.getById(id).subscribe({
       next: v => {
         this.vehicle = v;
         this.isLoading = false;
-        if (this.isLoggedIn) this.loadReviews();
+        this.cdr.detectChanges();
+        this.loadReviews(v.id);
       },
       error: () => {
         this.toast.error('Транспортное средство не найдено');
@@ -59,11 +59,9 @@ export class VehicleDetail implements OnInit {
     });
   }
 
-  loadReviews(): void {
-    this.reviewService.getReviews().subscribe({
-      next: data => {
-        this.reviews = data.filter(r => r.car_name === this.vehicle?.name);
-      },
+  loadReviews(vehicleId: number): void {
+    this.reviewService.getReviewsByVehicleId(vehicleId).subscribe({
+      next: data => (this.reviews = data),
       error: () => {},
     });
   }
@@ -94,7 +92,14 @@ export class VehicleDetail implements OnInit {
       return;
     }
     this.orderSubmitting = true;
-    this.orderService.createOrder({ car_name: this.vehicle!.name }).subscribe({
+    this.orderService.createOrder({
+      car_name: this.vehicle!.name,
+      vehicle_id: this.vehicle!.id,
+      full_name: this.orderForm.fullName,
+      phone: this.orderForm.phone,
+      date: this.orderForm.date,
+      comment: this.orderForm.comment,
+    }).subscribe({
       next: () => {
         this.toast.success('Заявка на тест-драйв отправлена!');
         this.showOrderForm = false;
@@ -130,6 +135,7 @@ export class VehicleDetail implements OnInit {
     this.reviewSubmitting = true;
     this.reviewService.createReview({
       car_name: this.vehicle!.name,
+      vehicle_id: this.vehicle!.id,
       text: this.reviewForm.text,
       rating: this.reviewForm.rating,
     }).subscribe({

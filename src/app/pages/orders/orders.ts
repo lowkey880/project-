@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { OrderService } from '../../core/services/order.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Order } from '../../shared/interfaces/models';
@@ -14,7 +14,11 @@ export class Orders implements OnInit {
   isLoading = true;
   cancellingId: number | null = null;
 
-  constructor(private orderService: OrderService, private toast: ToastService) {}
+  constructor(
+    private orderService: OrderService,
+    private toast: ToastService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -28,18 +32,24 @@ export class Orders implements OnInit {
           (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
         );
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.toast.error('Ошибка загрузки заявок');
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
     });
   }
 
+  isCancellable(order: Order): boolean {
+    return order.status === 'new' || order.status === 'pending';
+  }
+
   cancelOrder(order: Order): void {
     this.cancellingId = order.id;
-    this.orderService.cancelOrder(order.id, order.car_name).subscribe({
-      next: updated => {
+    this.orderService.cancelOrder(order.id).subscribe({
+      next: () => {
         const idx = this.orders.findIndex(o => o.id === order.id);
         if (idx !== -1) this.orders[idx] = { ...this.orders[idx], status: 'cancelled' };
         this.toast.success('Заявка отменена');
@@ -54,8 +64,11 @@ export class Orders implements OnInit {
 
   statusLabel(status: string): string {
     const map: Record<string, string> = {
+      new: 'Новая',
       pending: 'Ожидает',
       confirmed: 'Подтверждена',
+      'test-drive': 'Тест-драйв',
+      completed: 'Завершена',
       cancelled: 'Отменена',
     };
     return map[status] ?? status;

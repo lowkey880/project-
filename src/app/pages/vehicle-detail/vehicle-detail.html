@@ -20,15 +20,21 @@
 
     <!-- ACTIONS BAR -->
     <div class="actions-bar">
-      <button class="btn btn-primary" (click)="toggleOrderForm()">
-        {{ showOrderForm ? '✕ Закрыть форму' : '📋 Записаться на тест-драйв' }}
-      </button>
+      @if (isLoggedIn) {
+        <button class="btn btn-primary" (click)="toggleOrderForm()">
+          {{ showOrderForm ? '✕ Закрыть форму' : '📋 Записаться на тест-драйв' }}
+        </button>
+      } @else {
+        <a routerLink="/login" class="btn btn-primary">🔐 Войдите для записи</a>
+      }
       <button class="btn btn-secondary" [class.fav-active]="isFavorite" (click)="toggleFavorite()">
         {{ isFavorite ? '♥ В избранном' : '♡ В избранное' }}
       </button>
-      <button class="btn btn-ghost" (click)="toggleReviewForm()">
-        {{ showReviewForm ? '✕ Отмена' : '✍️ Написать отзыв' }}
-      </button>
+      @if (isLoggedIn) {
+        <button class="btn btn-ghost" (click)="toggleReviewForm()">
+          {{ showReviewForm ? '✕ Отмена' : '✍️ Написать отзыв' }}
+        </button>
+      }
     </div>
 
     <!-- ORDER FORM — 4 [(ngModel)] поля -->
@@ -39,7 +45,7 @@
           <div class="form-group">
             <label class="form-label">Ваше имя *</label>
             <input class="form-input" [(ngModel)]="orderForm.fullName"
-                   placeholder="Иван Иванов" type="text" />
+                   placeholder="Арман Арманов" type="text" />
           </div>
           <div class="form-group">
             <label class="form-label">Телефон *</label>
@@ -110,7 +116,7 @@
       <h2 class="section-title">Отзывы</h2>
       <div class="gold-line"></div>
 
-      @if (showReviewForm) {
+      @if (isLoggedIn && showReviewForm) {
         <div class="form-card">
           <h3 class="form-card-title">Ваш отзыв о {{ vehicle.name }}</h3>
           <div class="form-group">
@@ -132,16 +138,15 @@
         </div>
       }
 
-      @if (!isLoggedIn) {
-        <div class="empty-state">
-          <div class="empty-state-icon">🔐</div>
-          <h3>Войдите, чтобы видеть и писать отзывы</h3>
-        </div>
-      } @else if (reviews.length === 0) {
+      @if (reviews.length === 0) {
         <div class="empty-state">
           <div class="empty-state-icon">💬</div>
           <h3>Отзывов пока нет</h3>
-          <p>Станьте первым — нажмите «Написать отзыв»</p>
+          @if (isLoggedIn) {
+            <p>Станьте первым — нажмите «Написать отзыв»</p>
+          } @else {
+            <p><a routerLink="/login" class="gold-link">Войдите</a>, чтобы оставить отзыв</p>
+          }
         </div>
       } @else {
         <div class="reviews-list">

@@ -19,8 +19,10 @@
   } @else {
     <div class="orders-stats">
       <div class="stat-pill">Всего: <strong>{{ orders.length }}</strong></div>
-      <div class="stat-pill pending">Ожидает: <strong>{{ countByStatus('pending') }}</strong></div>
-      <div class="stat-pill confirmed">Подтверждено: <strong>{{ countByStatus('confirmed') }}</strong></div>
+      <div class="stat-pill stat-new">Новых: <strong>{{ countByStatus('new') }}</strong></div>
+      <div class="stat-pill stat-pending">Ожидает: <strong>{{ countByStatus('pending') }}</strong></div>
+      <div class="stat-pill stat-confirmed">Подтверждено: <strong>{{ countByStatus('confirmed') }}</strong></div>
+      <div class="stat-pill stat-completed">Завершено: <strong>{{ countByStatus('completed') }}</strong></div>
     </div>
 
     <div class="orders-list">
@@ -36,9 +38,27 @@
             <span class="order-date">{{ formatDate(order.created_at) }}</span>
           </div>
 
+          @if (order.full_name || order.phone || order.date) {
+            <div class="order-details">
+              @if (order.full_name) {
+                <span class="order-detail-item">👤 {{ order.full_name }}</span>
+              }
+              @if (order.phone) {
+                <span class="order-detail-item">📞 {{ order.phone }}</span>
+              }
+              @if (order.date) {
+                <span class="order-detail-item">📅 {{ order.date }}</span>
+              }
+            </div>
+          }
+
+          @if (order.comment) {
+            <p class="order-comment">{{ order.comment }}</p>
+          }
+
           <div class="order-footer">
             <span class="order-id"># {{ order.id }}</span>
-            @if (order.status === 'pending') {
+            @if (isCancellable(order)) {
               <button
                 class="btn-cancel"
                 (click)="cancelOrder(order)"

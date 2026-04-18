@@ -5,7 +5,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { AuthResponse } from '../../shared/interfaces/models';
 
-const API = 'http://localhost:8000';
+const API = 'http://127.0.0.1:8000';
 const TOKEN_KEY = 'pd_token';
 const REFRESH_KEY = 'pd_refresh';
 
